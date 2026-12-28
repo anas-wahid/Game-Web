@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10100f">
+<title>Mill 04 • Body camera</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;background:#0d0e0e;color:white;margin:0;overflow:hidden;user-select:none;touch-action:none}
+body{font:500 13px/1.1 'Cascadia Mono',Consolas,monospace;letter-spacing:.06em}
+canvas{width:100%;height:100%;display:block;cursor:crosshair}
+#overlay{position:fixed;inset:0;pointer-events:none;opacity:.89;color:#faf9f0;filter:drop-shadow(0 1px 2px #0009)}
+#rec,#camera{position:absolute;top:4.8vh;display:flex;align-items:center;gap:10px;font-size:clamp(11px,1.1vw,16px);font-variant-numeric:tabular-nums;}
+#rec{left:3.45vw}
+#rec i{width:.73em;height:.73em;background:#ff4031;box-shadow:0 0 7px #ff270a77;border-radius:50%}
+#camera{right:3.45vw}
+#camera svg{height:1.02em}
+#zone{position:absolute;left:3.45vw;top:calc(4.8vh + 2.2em);font-size:clamp(10px,.86vw,14px);white-space:pre;font-weight:600;letter-spacing:.095em}
+button{font:inherit;color:inherit;background:#101111b8;cursor:pointer}
+#hint{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:13px;white-space:nowrap;letter-spacing:.015em;border:1px solid #ffffff40;border-radius:6px;padding:12px 18px;backdrop-filter:blur(12px);transition:opacity .35s}
+#hint svg{width:15px;height:20px}
+#hint span{display:flex;align-items:center;gap:10px}
+#hint .sub{border-left:1px solid #ffffff4f;padding-left:13px;color:#eee}
+#hint:hover{background:#141819ef;border-color:#ffffff8a}
+#hint kbd{font:inherit;letter-spacing:.16em;color:#fff}
+.walk #hint,.clean #hint,.clean #overlay{opacity:0;pointer-events:none}
+#boot{position:absolute;inset:0;display:grid;place-items:center;background:#0d0e0e;letter-spacing:.23em;color:#dedace;transition:opacity .6s}
+.ready #boot{opacity:0;pointer-events:none}
+#touch{display:none}
+@media (pointer:coarse){#hint{font-size:11px;padding:11px}#hint .sub{display:none}#touch{display:block;position:absolute;bottom:11%;left:8%;width:104px;height:104px;border:1px solid #fff7;border-radius:50%;background:#16161324;pointer-events:none}
+#touch i{position:absolute;left:33px;top:33px;width:36px;height:36px;background:#fff5;border:1px solid #ffffffe0;border-radius:50%}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="overlay">
+ <div id="zone"></div>
+ <div id="rec"><i></i><b>REC</b><time id="timer">00:00:00</time><span id="audioOff" hidden>MUTE</span></div>
+ <div id="camera">CAM 04 <svg viewBox="0 0 30 14" fill="currentColor"><rect x="1" y="1" width="24" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M27 4h2v6h-2zM3.5 3.5h5v7h-5zm7 0h5v7h-5zm7 0h5v7h-5z"/></svg></div>
+</div>
+<div id="touch"><i></i></div>
+<button id="hint"><span><svg viewBox="0 0 15 21" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="13" height="19" rx="6.5"/><path d="M7.5 4v4" stroke-linecap="round"/></svg><b id="hintText">Click to look around</b></span><span class="sub"><kbd>WASD</kbd> Move</span></button>
+<div id="boot">POWERING ON</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
