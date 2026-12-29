@@ -1,6 +1,6 @@
 # Game-Web
 
-**Mill 04** is a first-person walkthrough of an abandoned factory at sunset. Explore six rooms across three floors and climb the east stairs to the roof.
+**Mill 04** is a first-person walkthrough of an abandoned factory at sunset. Explore six rooms across three floors and climb the east stairs to the roof. On the way back, look for the red B1 sign.
 
 ![Sunset from the rooftop of Mill 04](Rooftop.png)
 
@@ -10,17 +10,25 @@ Download **[Mill 04.html](Mill%2004.html)** and open the saved file in Chrome or
 
 | Input | Action |
 | --- | --- |
-| Click, then move the mouse | Look around |
+| Click the scene once, then move the mouse | Look around without holding the button |
 | W A S D | Walk and strafe |
 | Arrow keys | Walk forward or back and turn |
-| Hold Shift | Move faster |
+| Run button or R | Toggle running on floors and stairs |
+| Hold Shift | Run temporarily while walking |
 | Hold C | Crouch |
+| L | Switch the basement flashlight on or off |
 | H | Hide or show the camera graphics |
 | M | Mute or restore sound |
 | F | Toggle fullscreen |
-| Esc | Release the pointer |
+| Esc or click the scene again | Stop looking around and release the pointer |
 
 On a touchscreen, move with the lower-left control and drag elsewhere to look around. Audio starts on interaction.
+
+## The haunted basement
+
+From the starting point, take the **left flight beneath the red B1 sign**. At the landing, turn right, cross to the opposite flight and turn right again. Step off the last stair, turn left and follow the flooded passage under the brick arches. Watch the far end and listen for a knock. The boiler room is on your left. Turn around at the sealed gate and follow the illuminated exit back to the stairs.
+
+The flashlight turns on as you descend. Press **L** or tap the lamp indicator on a touchscreen to switch it off or on. The basement features brief light changes, sudden sounds and a ghostly figure. The **M** key mutes the audio.
 
 ## Three floors, six sections and a rooftop
 
@@ -28,6 +36,7 @@ You start in Assembly facing the east staircase. Walk onto the right flight to c
 
 | Level | Sections | Landmarks |
 | --- | --- | --- |
+| B1 | Haunted basement | Vaulted passage, standing water, boilers and the night shift |
 | 1 | 01 Assembly · 02 Rest area | Raven mural, sofa, bed under silver graffiti, radio and pantry |
 | 2 | 03 Machine shop · 04 Stores | Lathe, vise, parts racks, freight crates and drums |
 | 3 | 05 Drafting room · 06 Refuge | Drawing tables, blueprints, canvas shelter, stove and laundry |
@@ -49,6 +58,7 @@ To edit the scene, serve this directory with a static web server and open [index
 
 - [main.js](src/main.js) handles camera movement, collision and controls.
 - [building.js](src/building.js) assembles the floors. [stairs.js](src/stairs.js) builds the flights, landings and guardrails and calculates the walking height.
+- [basement.js](src/basement.js) controls the flashlight and encounters. [gallery.js](src/gallery.js), [flood.js](src/flood.js), [boilers.js](src/boilers.js) and [visitor.js](src/visitor.js) build the basement, reflections, machinery and apparition. Its light fixtures use local attenuation and the flashlight casts live shadows.
 - [roof.js](src/roof.js), [plant.js](src/plant.js) and [lookout.js](src/lookout.js) build the stair exit, skylight, vents and rooftop seating.
 - [workshop.js](src/workshop.js) and [loft.js](src/loft.js) furnish the two upper floors.
 - [mill.js](src/mill.js) and [yard.js](src/yard.js) build the structure and exterior.
@@ -75,7 +85,7 @@ python tools/bake.py
 
 ### Checking the stair route
 
-With Chrome and Python Playwright installed, run `python tools/test_walk.py` here to test the standalone file. The browser simulates forward steps and turns, reverses on the first flight, visits every indoor section, walks around the rooftop seating and returns to ground level. The test checks for blocked paths and sudden changes in height.
+With Chrome and Python Playwright installed, run `python tools/test_walk.py` here to test the standalone file. The browser simulates forward steps and turns, descends to the basement, crosses the boiler room, reverses on the first upward flight, visits every indoor section, walks around the rooftop seating and returns to ground level. The test checks for blocked paths and sudden changes in height.
 
 ## Visual sources and credits
 

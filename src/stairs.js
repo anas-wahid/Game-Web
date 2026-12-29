@@ -11,7 +11,7 @@ export function walkingSurface(x,z,previous){
  if(x<start||z<left||z>right) return Math.round(previous/HEIGHT)*HEIGHT;
  const progress=clamp((x-start)/run,0,1);
  const relative=z>well?progress*.5:1.-progress*.5;
- const deck=clamp(Math.round(previous/HEIGHT-relative),0,2);
+ const deck=clamp(Math.round(previous/HEIGHT-relative),-1,2);
  return (deck+relative)*HEIGHT;
 }
 export function stairWalls(block){
@@ -116,11 +116,11 @@ export function addStairs(scene){
   }
  }
  // Guard the blind ends. Both lanes are open on intermediate floors.
- for(let [y,z] of [[0,-10.46],[3*HEIGHT,-8.54]]){
+ for(let [y,z] of [[-HEIGHT,-10.46],[3*HEIGHT,-8.54]]){
   rail(V(.37,y,z-.90),V(.37,y,z+.9),2);
   box(metal,.386,y+.094,z,.08,.16,1.91,iron);
  }
- for(let level=0;level<3;level++){
+ for(let level=-1;level<3;level++){
   let base=level*HEIGHT,middle=base+HEIGHT*.5;
   box(tread,5,middle-.105,well,1.6,.21,3.82,0xd0c9bc);
   for(let x of [4.29,5.70])box(metal,x,middle-.27,well,.143,.22,3.80,iron);
@@ -136,7 +136,7 @@ export function addStairs(scene){
    const at=(t,z,dy=0)=>V(xAt(t),yAt(t)+dy,z);
    for(let i=0;i<N;i++){
     let x=xAt((i+.5)/N),y=yAt((i+1)/N);
-    box(tread,x,y-.101,center,step+.006,.202,1.855,[0xd3cbc2,0xbdbab4,0xd6d3c9,0xc2bdb4][(i+level)%4]);
+    box(tread,x,y-.101,center,step+.006,.202,1.855,[0xd3cbc2,0xbdbab4,0xd6d3c9,0xc2bdb4][(i+level+4)%4]);
     const lead=x-s*step*.5;
     box(metal,lead+s*.032,y-.008,center,.084,.023,1.86,iron);
     box(paint,lead+s*.005,y-.022,center,.029,.046,1.846,yellow);
@@ -160,7 +160,7 @@ export function addStairs(scene){
    rail(V(end,middle,z),V(5.73,middle,z),2);
   }
   // Directional signs read from the switchback landing.
-  plate(5.673,middle+1.38,-9.50,rot,1.22,'STAIRS',(level===2?'←  RF':'←  L0'+(level+2))+'      L0'+(level+1)+'  →','#cc9e41','#251c13');
+  plate(5.673,middle+1.38,-9.50,rot,1.22,'STAIRS',level<0?'←  L01      B1  →':(level===2?'←  RF':'←  L0'+(level+2))+'      L0'+(level+1)+'  →','#cc9e41','#251c13');
   for(let z of [-9.95,-9.05])rod(V(5.727,middle+.98,z),V(5.727,middle+1.56,z),.018,iron,metal);
   box(metal,5.691,middle+1.38,-9.50,.03,.495,1.247,dark);
  }
@@ -183,10 +183,15 @@ export function addStairs(scene){
   // Paint carried around the landing columns.
   for(let z of [-12,-7]) plate(.003,h+1.69,z+.255,0,.45,'L0'+(level+1),'STAIRS',color);
  }
- // A closed return wall on the ground floor screens off the dead space below the stairs.
- box(tread,2.98,1.125,-11.415,5.24,2.25,.114,0x9d9992);
- box(tread,.438,1.129,-10.46,.164,2.26,1.813,0xb2a997);
- plate(.342,1.56,-10.46,rot,1.42,'STAIRS','02  +  03  +  RF   →','#cc9e41','#251c13');
+ // Basement is the new end of the return flight.
+ box(tread,2.98,1.125-HEIGHT,-11.415,5.24,2.25,.114,0x9d9992);
+ box(tread,.438,1.129-HEIGHT,-10.46,.164,2.26,1.813,0xb2a997);
+ plate(.342,1.56-HEIGHT,-10.46,rot,1.42,'EXIT','UP  TO  01   →','#235143','#f5ead6');
+ for(let [h,z,label,sub,col] of [[0,-10.46,'B1   ↓','BASEMENT','#8c2820'],[-HEIGHT,-8.54,'UP   01','GROUND  FLOOR','#285248']]){
+  box(metal,.085,h+3.16,z,.065,.674,1.67,dark);
+  plate(.047,h+3.16,z,rot,1.65,label,sub,col);
+  for(let dz of [-.62,.62])rod(V(.1,h+3.44,z+dz),V(.1,h+4.57,z+dz),.019,iron,metal);
+ }
  for(const [mat,data] of batches){
   const geo=new T.BufferGeometry();
   for(let name in data)geo.setAttribute(name,new T.Float32BufferAttribute(data[name],name==='uv'?2:3));

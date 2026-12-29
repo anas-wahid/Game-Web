@@ -100,7 +100,7 @@ export function addMill(scene,block,storey=0){
   part(x0,.35,-11.42,-7.58);
   part(5.80,x1,-11.42,-7.58);
  }
- slab(ground,-.095,.19,storey>0);
+ slab(ground,-.095,.19,true);
  slab(joist,4.655,.21,true);
  box(concrete,0,4.32,-2,.46,.48,24);
  box(concrete,5.86,4.28,-2,.32,.55,24);

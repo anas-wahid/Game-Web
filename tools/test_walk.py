@@ -18,7 +18,7 @@ with sync_playwright() as playwright:
     browser.close()
 
 assert not errors, errors
-assert len(result['areas']) == 10, result['areas']
+assert len(result['areas']) == 13, result['areas']
 assert result['log'][-1][-1] == 0
 for area in result['areas']:
     print(area.replace('\u2013', '-'))

@@ -9,6 +9,7 @@ import {HEIGHT,addStairs,stairWalls} from './stairs.js';
 
 import {addPlant} from './plant.js';
 import {addLookout} from './lookout.js';
+import {addBasement} from './basement.js';
 import {addRoof} from './roof.js';
 
 export function build(scene){
@@ -26,7 +27,6 @@ export function build(scene){
   [addShelter,addWorkshop,addLoft][level](group,block);
   addDebris(group,level);
   stairWalls(block);
-  if(level===0)block(.39,-10.46,.15,1.92);
   floors.push(group);
   scene.add(group);
  }
@@ -42,5 +42,15 @@ export function build(scene){
  scene.add(roof);
  floors.push(roof);
  addStairs(scene);
- return {floors,obstacles};
+ const below=new T.Group();
+ below.name='B1 | Pump gallery';
+ below.position.y=-HEIGHT;
+ const barrier=(x,z,w,d)=>obstacles[-1].push([x,z,w*.5,d*.5]);
+ obstacles[-1]=[];
+ stairWalls(barrier);
+ barrier(.39,-10.46,.15,1.92);
+ const cellar=addBasement(below,barrier);
+ scene.add(below);
+ floors[-1]=below;
+ return {floors,obstacles,cellar};
 }

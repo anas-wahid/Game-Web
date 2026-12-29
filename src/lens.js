@@ -65,6 +65,7 @@ const camera=`
  varying vec2 vUv;
  uniform sampler2D img,volume,depth;
  uniform float seconds,exposure;
+ uniform vec3 eye;
  uniform vec2 px;
  float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
  vec3 film(vec3 c){
@@ -82,8 +83,11 @@ const camera=`
   vec3 f=texture2D(volume,p).rgb;
   float haze=textureLod(volume,p,1.5).r;
   c*=1.-f.g*.93;
-  c+=vec3(1.,.51,.19)*mix(f.r,haze,.67);
-  c+=vec3(.019,.024,.035)*f.b;
+  float below=smoothstep(.11,3.02,-eye.y);
+  c+=vec3(1.,.51,.19)*mix(f.r,haze,.67)*(1.-below);
+  c+=mix(vec3(.019,.024,.035),vec3(.016,.042,.052),below)*f.b;
+  c+=below*vec3(.0018,.0031,.0042)*exp(-r*4.);
+  c*=1.-below*.12*r;
   vec3 wide=textureLod(img,p,5.7).rgb;
   vec3 bloom=textureLod(img,p,3.3).rgb;
   c+=min(wide,vec3(4.))*.031+min(bloom,vec3(4.))*.023;

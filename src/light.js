@@ -12,6 +12,26 @@ function noiseTexture(){
 
 const giCode=`
 uniform highp sampler3D probes;
+uniform vec3 b1Power;
+vec3 fixture(vec3 p,vec3 n,vec3 pos,vec3 tint){
+ vec3 v=pos-p;
+ float d2=dot(v,v);
+ float incident=dot(n,normalize(v));
+ float rim=.075+.11*smoothstep(-.8,.1,incident);
+ float occlusion=1.-smoothstep(9.,42.,d2);
+ return tint*(max(incident,0.)+rim)*occlusion/(.34+d2);
+}
+vec3 galleryLight(vec3 p,vec3 n){
+ p.y+=4.95;
+ vec3 c=vec3(.007,.012,.016)*(1.+.4*n.y);
+ c+=fixture(p,n,vec3(-3.05,2.73,-8.59),vec3(1.68,.77,.31));
+ c+=fixture(p,n,vec3(5.43,4.16,-11.17),vec3(2.53,.108,.026));
+ c+=fixture(p,n,vec3(-1.22,3.02,-4.84),vec3(1.02,2.22,2.83))*b1Power.x;
+ c+=fixture(p,n,vec3(-1.51,3.19,8.45),vec3(1.63,4.18,5.61))*b1Power.y;
+ c+=fixture(p,n,vec3(-3.04,2.45,1.23),vec3(2.36,.082,.019))*b1Power.z;
+ c+=fixture(p,n,vec3(2.6,2.74,3.5),vec3(3.52,.274,.055))*b1Power.z;
+ return c;
+}
 uniform sampler2D grit;
 varying vec3 vRoom;
 vec3 cubeSide(vec3 xyz,float side){
@@ -115,11 +135,12 @@ export async function illuminate(scene,renderer){
  probes.format=T.RGBAFormat;probes.type=T.UnsignedByteType;
  probes.minFilter=probes.magFilter=T.LinearFilter;
  probes.needsUpdate=true;
- const grit=noiseTexture();
+ const grit=noiseTexture(),b1Power=new T.Vector3(1,1,1);
  const sun=new T.DirectionalLight(new T.Color().setRGB(1,.475,.148),17);
  sun.target.position.set(0,9.2,-2);
  sun.position.copy(sun.target.position).addScaledVector(direction,29);
  sun.castShadow=true;
+ sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
  const sh=sun.shadow;
  Object.assign(sh.camera,{left:-14.25,right:14.25,top:13.45,bottom:-13.45,near:1,far:56});
  sh.camera.updateProjectionMatrix();
@@ -133,28 +154,45 @@ export async function illuminate(scene,renderer){
   if(!o.isMesh)return;
   const m=o.material;
   if(!m.isMeshStandardMaterial)return;
-  o.castShadow=!m.transparent;
+  o.castShadow=!m.transparent&&!o.userData.apparition;
   o.receiveShadow=true;
   m.shadowSide=T.DoubleSide;
   if(!m.isMeshStandardMaterial||materials.has(m))return;
   materials.add(m);
-  const roof=m.name==='Tar and grit', floor=m.name==='Factory floor', wall=m.userData.scale!==undefined&&!floor;
-  m.customProgramCacheKey=()=>roof?'roof':floor?'slab':wall?'wall':'furniture';
+  const basement=!!m.userData.cellar,roof=m.name==='Tar and grit', floor=m.name==='Factory floor', wall=m.userData.scale!==undefined&&!floor;
+  m.customProgramCacheKey=()=>basement?'basement':roof?'roof':floor?'slab':wall?'wall':'furniture';
   m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{probes:{value:probes},grit:{value:grit}});
+   Object.assign(s.uniforms,{probes:{value:probes},grit:{value:grit},b1Power:{value:b1Power}});
    if(floor)Object.assign(s.uniforms,{damaged:{value:m.userData.detail},cracks:{value:m.userData.crack}});
    s.vertexShader='varying vec3 vRoom;\n'+s.vertexShader.replace('#include <project_vertex>',
     '#include <project_vertex>\n vRoom=(modelMatrix*vec4(transformed,1.)).xyz;');
    s.fragmentShader=giCode+(floor?floorCode:'')+s.fragmentShader
-    .replace('#include <color_fragment>','#include <color_fragment>\n'+(roof?felt:wall?ageCode:floor?wear:''))
+    .replace('#include <color_fragment>','#include <color_fragment>\n'+(basement?`
+      vec2 uvAge=vec2(vRoom.x+vRoom.z,vRoom.y+4.95);
+      float runOff=dirt(uvAge*vec2(5.7,.47));
+      float line=smoothstep(.033,.78,uvAge.y+runOff*.55-.38);
+      float soot=smoothstep(.35,.84,runOff);
+      diffuseColor.rgb*=mix(vec3(.28,.33,.31),vec3(.92,.98,.96),line)*(.98-.47*soot);
+      if(uvAge.y<.06)diffuseColor.rgb*=1.76;
+    `:roof?felt:wall?ageCode:floor?wear:''))
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(roof?'roughnessFactor=mix(.87,.21,wetRoof);':floor?'roughnessFactor=mix(clamp(roughnessFactor,.55,.92),.23,wet);':''))
     .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(roof?'normal=normalize(mix(normal,nonPerturbedNormal,.44+.54*wetRoof));':floor?'normal=normalize(mix(normal,nonPerturbedNormal,.32+.57*wet));':''))
+    .replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(
+      'getDirectionalLightInfo( directionalLight, directLight );',
+      'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=smoothstep(-.37,.0,vRoom.y);'))
     .replace('#include <lights_fragment_maps>',`
      #include <lights_fragment_maps>
      vec3 worldN=inverseTransformDirection(normal,viewMatrix);
      vec3 incident=indirectLight(vRoom,worldN);
      ${roof?rain:''}
-     irradiance+=3.141593*(incident*vec3(1.39,1.49,1.63)+vec3(.012,.017,.021));
+     vec3 indirect=incident*vec3(1.39,1.49,1.63)+vec3(.012,.017,.021);
+     if(vRoom.y<.12){
+      vec3 lamps=galleryLight(vRoom,worldN);
+      float daylight=smoothstep(-1.65,.09,vRoom.y);
+      if(vRoom.z<-7.54&&vRoom.z>-11.48&&vRoom.x>.2)daylight=smoothstep(-4.62,.04,vRoom.y);
+      indirect=mix(lamps,indirect,daylight);
+     }
+     irradiance+=3.141593*indirect;
     `);
   };
  });
@@ -187,5 +225,5 @@ export async function illuminate(scene,renderer){
  }));
  sky.frustumCulled=false;sky.renderOrder=100;
  scene.add(sky);
- return {sun,direction};
+ return {sun,direction,b1Power};
 }

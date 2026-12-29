@@ -20,6 +20,15 @@
  }
  const up=()=>{move(-.85,-8.54);move(4.99,-8.54);move(4.99,-10.46);move(-.85,-10.46);};
  const down=()=>{move(-.89,-10.46);move(4.99,-10.46);move(4.99,-8.54);move(-.85,-8.54);};
+ move(-.89,-10.46);
+ move(2.08,-10.46);move(-.89,-10.46);
+ down();
+ if(Math.abs(state.feet+4.95)>.01)throw Error('missed basement');
+ move(-1.49,-8.54);move(-1.49,-4.66);move(-1.49,7.92);
+ move(1.61,7.92);move(1.61,3.52);move(1.61,-4.71);
+ move(-1.49,-4.71);move(-1.49,-8.54);
+ up();
+ if(Math.abs(state.feet)>.01)throw Error('missed ground floor');
  move(-.85,-8.54);
  move(2.72,-8.54);
  move(-.82,-8.54);

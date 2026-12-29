@@ -91,6 +91,7 @@ export function addYard(scene){
   s.uniforms.aging={value:aging};
   s.fragmentShader='uniform sampler2D aging;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec2 p=(vMapUv/17.-.5)*100.;
+   if(abs(p.x)<6.17&&p.y>-10.15&&p.y<14.15)discard;
    float fade=1.-smoothstep(34.,46.,length(p));
    float dirt=texture2D(aging,p*.068).g;
    float road=1.-smoothstep(2.97,3.18,abs(p.x-15.));
