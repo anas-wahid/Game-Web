@@ -75,7 +75,7 @@ export function foley(x,phase,speed,roof=0,depth=0){
    impact(now+.04,950+Math.random()*570,.21,.31,.7);
   }
  }
- if(room)room.gain.setTargetAtTime(.3+(x+6)*.019+.26*roof,context.currentTime,.23);
+ if(room)room.gain.setTargetAtTime(.3+(Math.max(-6,x)+6)*.019+.26*roof,context.currentTime,.23);
  const step=Math.floor(phase/Math.PI+.46);
  if(step===last)return;
  last=step;

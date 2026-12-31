@@ -10,7 +10,7 @@ export function flood(group,slab,renderer,cam,scene){
  rough.wrapS=rough.wrapT=T.RepeatWrapping;
  const u={reflection:{value:target.texture},rough:{value:rough},clock:{value:0},matrix:{value:new T.Matrix4()},
           stepA:{value:new T.Vector3(0,0,-100)},stepB:{value:new T.Vector3(0,0,-100)}};
- const surface=new T.Mesh(new T.PlaneGeometry(11.98,23.97),new T.ShaderMaterial({
+ const surface=new T.Mesh(new T.PlaneGeometry(23.98,23.97),new T.ShaderMaterial({
   uniforms:u,transparent:true,depthWrite:false,
   vertexShader:`
     varying vec3 wp;
@@ -56,7 +56,7 @@ export function flood(group,slab,renderer,cam,scene){
      gl_FragColor=vec4(c,(.26+.68*f)*cover);
     }`
  }));
- surface.rotation.x=-Math.PI/2;surface.position.set(0,waterline,-2);group.add(surface);
+ surface.rotation.x=-Math.PI/2;surface.position.set(-6,waterline,-2);group.add(surface);
  const dir=new T.Vector3(),last=new T.Vector2(0,-8),here=new T.Vector2();
  let prev=-1,even=false;
  return (state,t)=>{

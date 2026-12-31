@@ -20,17 +20,17 @@ sun=unit(np.array([1,.343,-.364],'f'))
 solar=np.array([17,8.07,2.52],'f')/np.pi
 sky=np.array([1.1,1.48,2.1],'f')
 land=np.array([.42,.33,.225],'f')
-n=256
+n=int(os.environ.get('MILL_SAMPLES','192'))
 q=np.arange(n,dtype='f')+.5
 a=q*2.399963
 y=2*q/n-1
 r=np.sqrt(1-y*y)
 dirs=np.stack([r*np.cos(a),y,r*np.sin(a)],axis=1)
-# 32 by 48 by 64 probes, across three levels, the roof and the stairwell.
-grid=(64,48,32)
+# 64 by 48 by 64 probes, across three levels, the roof and the stairwell.
+grid=(64,48,64)
 points=np.mgrid[0:grid[0],0:grid[1],0:grid[2]][::-1].reshape(3,-1).T.astype('f')
 points[:,1]+=.40/(4.55/12)*np.floor(points[:,1]/12)
-points=(points+.5)*np.array([.375,4.55/12,.375],'f')+np.array([-6,0,-14],'f')
+points=(points+.5)*np.array([.375,4.55/12,.375],'f')+np.array([-18,0,-14],'f')
 rng=np.random.default_rng(77)
 def integrate(pts):
  b=len(pts)

@@ -178,8 +178,9 @@ export function addStairs(scene){
    plate(.047,h+3.72,-10.46,rot,1.65,'DOWN','LEVEL   0'+level,color);
    for(let z of [-11.08,-9.84])rod(V(.10,h+3.93,z),V(.10,h+4.15,z),.018,iron,metal);
   }
-  plate(-5.982,h+2.47,-9.45,Math.PI/2,2.93,'LEVEL 0'+(level+1),
-     ['ASSEMBLY    /    REST','MACHINE SHOP   /   STORES','DRAFTING    /    REFUGE'][level],color);
+  box(metal,-5.811,h+3.72,-9.5,.24,1.125,2.82,dark);
+  plate(-5.685,h+3.72,-9.5,Math.PI/2,2.78,'WEST   0'+(level+1),
+     ['MESS HALL','PRESS ROOM','CINEMA'][level],color);
   // Paint carried around the landing columns.
   for(let z of [-12,-7]) plate(.003,h+1.69,z+.255,0,.45,'L0'+(level+1),'STAIRS',color);
  }

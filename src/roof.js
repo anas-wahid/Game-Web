@@ -55,14 +55,14 @@ export function addRoof(group,block){
  function deck(a,b,c,d){
   box(pitch,(a+b)/2,-.095,(c+d)/2,b-a,.19,d-c,0x767c82);
  }
- deck(-6.35,6.35,-14.2,-11.42);
- deck(-6.35,.35,-11.42,-7.58);deck(5.80,6.35,-11.42,-7.58);
- deck(-6.35,6.35,-7.58,-.89);
- deck(-6.35,.79,-.89,2.35);deck(3.5,6.35,-.89,2.35);
- deck(-6.35,6.35,2.35,10.2);
+ deck(-18.35,6.35,-14.2,-11.42);
+ deck(-18.35,.35,-11.42,-7.58);deck(5.80,6.35,-11.42,-7.58);
+ deck(-18.35,6.35,-7.58,-.89);
+ deck(-18.35,.79,-.89,2.35);deck(3.5,6.35,-.89,2.35);
+ deck(-18.35,6.35,2.35,10.2);
  // Lapped bitumen strips stop at the curb and concrete stair head.
- for(let i=0;i<12;i++){
-  let x=i-5.5;
+ for(let i=0;i<24;i++){
+  let x=i<12?i-5.5:5.5-i;
   const seam=(a,b)=>box(pitch,x,.004,(a+b)/2,.039,.009,b-a,0x545555);
   const start=x< -1.7?-13.86:-7.24;
   if(x>.79&&x<3.6){seam(start,-1);seam(2.49,9.86);}
@@ -82,8 +82,8 @@ export function addRoof(group,block){
   for(let i=0;i<count;i++)piece(cement,(i+.5)*width-len/2,.745,width-.008,.101+range(-.008,.008),.426,
    [0xc8c2b9,0xaca99e,0xb8b2a6][Math.floor(3*rnd())]);
  }
- for(let x of [-6.15,6.15])parapet(x,-2,false,24.4);
- for(let z of [-14.04,10.04])parapet(0,z,true,11.98);
+ for(let x of [-18.15,6.15])parapet(x,-2,false,24.4);
+ for(let z of [-14.04,10.04])parapet(-6,z,true,23.98);
  // West door opens back flat against the wall so the passage stays clear.
  function wall(x,z,w,d){
   box(old,x,1.56,z,w,3.12,d,0xd2d1ca);block(x,z,w,d);
@@ -162,7 +162,7 @@ export function addRoof(group,block){
   box(steel,cx+s*.034,.902,cz,.109,.041,3.56,silver,q);
  }
  // Pairs of drooping communications cables carried on old galvanized standoffs.
- const mast=V(-5.83,3.64,8.75),anchor=V(-1.51,3.74,-7.49);
+ const mast=V(-17.83,3.64,8.75),anchor=V(-1.51,3.74,-7.49);
  rod(V(mast.x,0,mast.z),mast,.04,silver);
  rod(V(anchor.x,3.18,anchor.z),anchor,.044,silver);
  for(let p of [mast,anchor]){

@@ -56,7 +56,7 @@ export function addBasement(group,block){
   cam.getWorldDirection(direction);
   let dim=1;
   if(first&&state.feet< -2.15){knock(2);first=false;}
-  if(inRoom){
+  if(inRoom&&state.x> -6.15){
    // The shift worker is seen at the far gate, then on the way back out.
    const returning=phase>=3;
    if(phase===0){

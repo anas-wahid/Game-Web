@@ -30,6 +30,14 @@ vec3 galleryLight(vec3 p,vec3 n){
  c+=fixture(p,n,vec3(-1.51,3.19,8.45),vec3(1.63,4.18,5.61))*b1Power.y;
  c+=fixture(p,n,vec3(-3.04,2.45,1.23),vec3(2.36,.082,.019))*b1Power.z;
  c+=fixture(p,n,vec3(2.6,2.74,3.5),vec3(3.52,.274,.055))*b1Power.z;
+ if(p.x< -6.){
+  c+=fixture(p,n,vec3(-12.07,3.34,-10.35),vec3(2.87,2.13,1.42));
+  c+=fixture(p,n,vec3(-12.07,3.34,-4.52),vec3(1.7,3.62,4.13))*b1Power.x;
+  c+=fixture(p,n,vec3(-12.07,3.34,6.94),vec3(1.67,3.8,4.59))*b1Power.y;
+  float z=-7.76+5.38*clamp(floor((p.z+10.44)/5.38),0.,3.);
+  c+=fixture(p,n,vec3(-14.92,2.64,z),vec3(3.8,.24,.06))*b1Power.z;
+  c+=fixture(p,n,vec3(-9.35,2.64,z),vec3(3.52,.27,.067))*b1Power.z;
+ }
  return c;
 }
 uniform sampler2D grit;
@@ -39,7 +47,7 @@ vec3 cubeSide(vec3 xyz,float side){
  return val*val*2.3;
 }
 vec3 indirectLight(vec3 wp,vec3 n){
- vec3 uvw=clamp((wp+vec3(6.,0.,14.)+.105*n)/vec3(12.,1.,24.),vec3(.016,0.,.008),vec3(.984,20.,.992));
+ vec3 uvw=clamp((wp+vec3(18.,0.,14.)+.105*n)/vec3(24.,1.,24.),vec3(.008,0.,.008),vec3(.992,20.,.992));
  float deck=clamp(floor((wp.y+.20)/4.95),0.,3.);
  float local=clamp((wp.y-4.95*deck+.1*n.y)/4.55,.042,.958);
  uvw.y=(deck+local)/4.;
@@ -88,8 +96,8 @@ const wear=`
  vec2 seam=abs(fract((pos+.05)/vec2(3.,5.)+.5)-.5)*vec2(3.,5.);
  float border=min(seam.x,seam.y);
  diffuseColor.rgb*=.63+.37*smoothstep(.002,.018,border+(.5-scum)*.039);
- float nearWall=min(6.-abs(pos.x),12.-abs(pos.y+2.));
- if ((vRoom.y<8. && pos.x<(vRoom.y>1.?1.50:0.))||(vRoom.y>=8.&&pos.x>-1.)) nearWall=min(nearWall,abs(pos.y+2.)-.15);
+ float nearWall=min(12.-abs(pos.x+6.),12.-abs(pos.y+2.));
+ if (pos.x> -6.&&((vRoom.y<8. && pos.x<(vRoom.y>1.?1.50:0.))||(vRoom.y>=8.&&pos.x>-1.))) nearWall=min(nearWall,abs(pos.y+2.)-.15);
  float postDist=length(max(vec2(abs(pos.x),abs(mod(pos.y+4.5,5.)-2.5))-.24,0.));
  diffuseColor.rgb*=.48+.52*smoothstep(-.015,.35+stains*.28,min(postDist,nearWall));
  float wet=smoothstep(.55,.604,.74*stains+.2*scum+.06*rainNoise);
@@ -102,7 +110,7 @@ const felt=`
  float pool=dirt(parcel*1.5+5.)*.69+dirt(parcel*6.)*.23+.08*grain(parcel*139.);
  float wetRoof=smoothstep(.59,.647,pool)*step(vRoom.y,14.885);
  float residue=grain(parcel*.8);
- float curb=min(6.-abs(parcel.x),12.-abs(parcel.y+2.));
+ float curb=min(12.-abs(parcel.x+6.),12.-abs(parcel.y+2.));
  float edge=min(curb,length(max(abs(parcel-vec2(2.145,.73))-vec2(1.54,1.80),0.)));
  edge=min(edge,length(max(abs(parcel-vec2(-4.125,-2.66))-vec2(1.14,1.8),0.)));
  float darkening=mix(.39,1.,smoothstep(.0,.14+residue*.33,edge));
@@ -126,25 +134,25 @@ export async function illuminate(scene,renderer){
   new HDRLoader().loadAsync('assets/sky.hdr'),
   fetch(T.DefaultLoadingManager.resolveURL('assets/indirect.bin')).then(r=>r.arrayBuffer())
  ]);
- const source=new Uint8Array(buffer),rgba=new Uint8Array(32*48*64*6*4);
- if(source.length!==32*48*64*6*3)throw new Error('Incomplete light bake');
+ const source=new Uint8Array(buffer),rgba=new Uint8Array(64*48*64*6*4);
+ if(source.length!==64*48*64*6*3)throw new Error('Incomplete light bake');
  for(let i=0,j=0;i<source.length;i+=3,j+=4){
   rgba[j]=source[i];rgba[j+1]=source[i+1];rgba[j+2]=source[i+2];rgba[j+3]=255;
  }
- const probes=new T.Data3DTexture(rgba,32,48,64*6);
+ const probes=new T.Data3DTexture(rgba,64,48,64*6);
  probes.format=T.RGBAFormat;probes.type=T.UnsignedByteType;
  probes.minFilter=probes.magFilter=T.LinearFilter;
  probes.needsUpdate=true;
  const grit=noiseTexture(),b1Power=new T.Vector3(1,1,1);
  const sun=new T.DirectionalLight(new T.Color().setRGB(1,.475,.148),17);
- sun.target.position.set(0,9.2,-2);
+ sun.target.position.set(-6,9.2,-2);
  sun.position.copy(sun.target.position).addScaledVector(direction,29);
  sun.castShadow=true;
  sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;
  const sh=sun.shadow;
- Object.assign(sh.camera,{left:-14.25,right:14.25,top:13.45,bottom:-13.45,near:1,far:56});
+ Object.assign(sh.camera,{left:-16.5,right:16.5,top:16.8,bottom:-14.4,near:1,far:56});
  sh.camera.updateProjectionMatrix();
- sh.mapSize.set(3072,2816);sh.normalBias=.011;sh.bias=-.000075;sh.radius=2.6;
+ sh.mapSize.set(3328,3072);sh.normalBias=.011;sh.bias=-.000075;sh.radius=2.6;
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
@@ -191,6 +199,28 @@ export async function illuminate(scene,renderer){
       float daylight=smoothstep(-1.65,.09,vRoom.y);
       if(vRoom.z<-7.54&&vRoom.z>-11.48&&vRoom.x>.2)daylight=smoothstep(-4.62,.04,vRoom.y);
       indirect=mix(lamps,indirect,daylight);
+     }
+     if(vRoom.x< -6.37&&vRoom.y>0.&&vRoom.y<14.68){
+      vec3 p=vRoom;
+      float storey=floor((p.y+.15)/4.95);
+      p.y-=storey*4.95;
+      vec3 n=worldN;
+      if(storey<1.5){
+       vec3 bulb=storey<.5?vec3(2.92,1.25,.32):vec3(1.04,2.19,2.44);
+       float z=storey<.5?clamp(floor((p.z+6.83)/4.58),0.,2.)*4.58-4.49:
+                              clamp(floor((p.z+6.78)/4.75),0.,1.)*4.75-4.4;
+       vec3 pos=vec3(-14.09,2.66,z);
+       indirect+=fixture(p,n,pos,bulb)*.8;
+       pos.x=-10.12;
+       indirect+=fixture(p,n,pos,bulb)*.79;
+       indirect+=fixture(p,n,vec3(-12.03,3.42,-10.5),vec3(.68,.93,1.21));
+       indirect+=fixture(p,n,vec3(-12.03,3.42,5.43),vec3(1.12,1.26,1.29));
+      }else{
+       indirect+=fixture(p,n,vec3(-12.08,2.35,8.14),vec3(2.56,1.99,1.33));
+       float z=clamp(floor((p.z+7.24)/5.),0.,2.)*5.-4.75;
+       indirect+=fixture(p,n,vec3(-6.92,2.44,z),vec3(2.82,.68,.091));
+       indirect+=fixture(p,n,vec3(-14.28,1.68,-5.23),vec3(1.92,1.16,.37));
+      }
      }
      irradiance+=3.141593*indirect;
     `);

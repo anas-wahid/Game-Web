@@ -243,8 +243,8 @@ export function addWorkshop(group,block){
   cyl(-.388,1.713,-.106,.147,.009,paint,cream,'y',20);
   add(new T.TubeGeometry(new T.CatmullRomCurve3([V(-1.45,1.49,-.21),V(-1.62,.29,-.45),V(-1.73,.018,.1),V(-1.33,.012,.63),V(-.83,.011,.92),V(.25,.011,.73),V(.84,.012,.92)]),40,.011,6),matte,soot);
  }
- at(-4.05,0,-9.21,PI/2-.032,lathe);
- block(-4.02,-9.21,1.34,3.39);
+ at(-4.05,0,-5.31,PI/2-.032,lathe);
+ block(-4.02,-5.31,1.34,3.39);
  function bench(){
   stain(0,0,3.06,1.14);
   for(let x of [-1.18,1.18])for(let z of [-.324,.324]){
@@ -369,7 +369,7 @@ export function addWorkshop(group,block){
    }
   }
  }
- for(let z of [.24,3.20,6.16]){
+ for(let z of [.24,3.20]){
   at(-5.23,0,z,PI/2,()=>{stain(0,0,3.18,1.39);rack();});
   block(-5.23,z,1.03,2.91);
  }

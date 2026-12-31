@@ -66,14 +66,19 @@ export function gallery(group,block){
   s.position.set(x,y,z);s.rotation.y=ry;group.add(s);
  }
  // Shell and opening shared with the ground-floor down flight.
- box(floor,0,-.095,-2,12.6,.19,24.6,0x989d9c);
- for(let x of [-6.17,6.17])box(paint,x,2.33,-2,.34,4.66,24.45,0xbac6c2);
- for(let z of [-14.17,10.17])box(brick,0,2.33,z,12,.34+4.32,.34,0xb5b2ab);
+ box(floor,-6,-.095,-2,24.6,.19,24.6,0x989d9c);
+ for(let x of [-18.17,6.17])box(paint,x,2.33,-2,.34,4.66,24.45,0xbac6c2);
+ for(let z of [-14.17,10.17])box(brick,-6,2.33,z,24,.34+4.32,.34,0xb5b2ab);
  for(let [a,b,c,d] of [[-6,6,-14,-11.42],[-6,6,-7.58,10],[-6,.35,-11.42,-7.58],[5.8,6,-11.42,-7.58]]){
   box(stone,(a+b)/2,4.655,(c+d)/2,b-a,.21,d-c,0x8c8b84);
  }
- placard(-5.986,2.16,-8.95,PI/2,2.8,'B1','BOILER   HOUSE','#772619');
- placard(-5.981,1.26,-8.95,PI/2,1.12,'DANGER','FLOOD   RISK','#ddab4a','#211a16');
+ box(stone,-12,4.655,-2,12,.21,24,0x8c8b84);
+ for(let [a,b] of [[-14,-11.02],[-7.98,10]]){
+  box(paint,-6.17,2.31,(a+b)/2,.34,4.62,b-a,0x9da9aa);block(-6.17,(a+b)/2,.34,b-a);
+ }
+ box(stone,-6.17,3.78,-9.5,.38,1.54,3.04,0x82847c);
+ placard(-5.965,3.73,-9.5,PI/2,2.76,'WEST   B1','TURBINE HALL','#772619');
+ placard(-5.981,1.26,-11.91,PI/2,1.12,'DANGER','FLOOD   RISK','#ddab4a','#211a16');
  // Each intrados is built from separate wedge-shaped voussoirs.
  const cx=-1.48;
  function arch(z,i){

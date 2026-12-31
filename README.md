@@ -1,6 +1,6 @@
 # Game-Web
 
-**Mill 04** is a first-person walkthrough of an abandoned factory at sunset. Explore six rooms across three floors and climb the east stairs to the roof. On the way back, look for the red B1 sign.
+**Mill 04** is a first-person walkthrough of an abandoned factory at sunset. Explore the original six sections and a west wing on every level, from the flooded turbine hall to the rooftop water tower. On the way back, look for the red B1 sign.
 
 ![Sunset from the rooftop of Mill 04](Rooftop.png)
 
@@ -24,31 +24,39 @@ Download **[Mill 04.html](Mill%2004.html)** and open the saved file in Chrome or
 
 On a touchscreen, move with the lower-left control and drag elsewhere to look around. Audio starts on interaction.
 
+## Getting to the west wing
+
+Walk to the foot of the stairs, turn around and go through the [doorway marked **WEST 01**](West%20entrance.png). Turn left into the mess hall. On levels 1 to 3, follow the main aisle and take the second doorway near the far end to loop back to the east wing. Each floor now covers 24 by 24 metres before walls and furniture.
+
+![The cinema in the west wing](Cinema.png)
+
 ## The haunted basement
 
 From the starting point, take the **left flight beneath the red B1 sign**. At the landing, turn right, cross to the opposite flight and turn right again. Step off the last stair, turn left and follow the flooded passage under the brick arches. Watch the far end and listen for a knock. The boiler room is on your left. Turn around at the sealed gate and follow the illuminated exit back to the stairs.
 
+For the turbine hall, keep walking straight ahead when you step off the last stair and pass through the WEST B1 doorway. Return through that doorway to get back to the stairs.
+
 The flashlight turns on as you descend. Press **L** or tap the lamp indicator on a touchscreen to switch it off or on. The basement features brief light changes, sudden sounds and a ghostly figure. The **M** key mutes the audio.
 
-## Three floors, six sections and a rooftop
+## Floor guide
 
 You start in Assembly facing the east staircase. Walk onto the right flight to climb. At the windows, turn left, cross the landing and turn left again to continue up. On the next floor, step off the stairs and turn back toward the UP sign for the next pair of flights. Follow the DOWN sign and take two right turns at the windows to descend. You can stop, look around or reverse on any tread.
 
 | Level | Sections | Landmarks |
 | --- | --- | --- |
-| B1 | Haunted basement | Vaulted passage, standing water, boilers and the night shift |
-| 1 | 01 Assembly · 02 Rest area | Raven mural, sofa, bed under silver graffiti, radio and pantry |
-| 2 | 03 Machine shop · 04 Stores | Lathe, vise, parts racks, freight crates and drums |
-| 3 | 05 Drafting room · 06 Refuge | Drawing tables, blueprints, canvas shelter, stove and laundry |
-| RF | Roof access | Broken skylight, ventilation plant and two folding chairs facing the skyline |
+| B1 | Haunted basement · [Turbine hall](Turbine%20hall.png) | Vaulted passage, standing water, boilers and the night shift |
+| 1 | 01 Assembly · 02 Rest area · [Mess hall](Mess%20hall.png) | Raven mural, sofa, bed under silver graffiti, radio and pantry |
+| 2 | 03 Machine shop · 04 Stores · [Press room](Press%20room.png) | Lathe, vise, parts racks, freight crates and drums |
+| 3 | 05 Drafting room · 06 Refuge · [Cinema](Cinema.png) | Drawing tables, blueprints, canvas shelter, stove and laundry |
+| RF | Roof access · [Water tower](Water%20tower.png) · Planters | Broken skylight, ventilation plant and two folding chairs facing the skyline |
 
 From level 3, follow the ROOF sign up the last pair of flights and walk through the open steel door. Turn left and round the corner. Follow the walkway between the fan housing and skylight to reach the lookout. Return through the same door to go down.
 
-The two sections on each floor connect around the end of a partition. The area name under REC updates as you move. The factory yard beyond the windows is scenery.
+The original two sections on each floor connect around the end of a partition. On the roof, walk around the water tower to reach the planting beds. The area name under REC updates as you move. The factory yard beyond the windows is scenery.
 
 ## Rendering
 
-The renderer uses a static directional light and 98,304 baked irradiance probes. The bake traces 256 directions at each point through the assembled factory and roof. It samples the sky, direct sunlight on diffuse surfaces and a second diffuse reflection. It stores six directional irradiance values per probe in [indirect.bin](assets/indirect.bin). The shaders interpolate that volume with the surface normal, then add direct shadows, screen-space contact shading and sunlit dust.
+The renderer uses a static directional light and 196,608 baked irradiance probes. The bake traces 192 directions at each point through the assembled factory and roof. It samples the sky, direct sunlight on diffuse surfaces and a second diffuse reflection. It stores six directional irradiance values per probe in [indirect.bin](assets/indirect.bin). The shaders interpolate that volume with the surface normal, then add direct shadows, screen-space contact shading and sunlit dust.
 
 A Radiance HDR environment and a half-float render target preserve highlights until the final tone-mapping pass on supported GPUs. The image is mapped to a standard browser display. Frame resolution scales down during sustained slow rendering.
 
@@ -58,6 +66,7 @@ To edit the scene, serve this directory with a static web server and open [index
 
 - [main.js](src/main.js) handles camera movement, collision and controls.
 - [building.js](src/building.js) assembles the floors. [stairs.js](src/stairs.js) builds the flights, landings and guardrails and calculates the walking height.
+- [west.js](src/west.js) furnishes all five levels of the west wing and projects an animated film image in the cinema.
 - [basement.js](src/basement.js) controls the flashlight and encounters. [gallery.js](src/gallery.js), [flood.js](src/flood.js), [boilers.js](src/boilers.js) and [visitor.js](src/visitor.js) build the basement, reflections, machinery and apparition. Its light fixtures use local attenuation and the flashlight casts live shadows.
 - [roof.js](src/roof.js), [plant.js](src/plant.js) and [lookout.js](src/lookout.js) build the stair exit, skylight, vents and rooftop seating.
 - [workshop.js](src/workshop.js) and [loft.js](src/loft.js) furnish the two upper floors.
@@ -85,7 +94,7 @@ python tools/bake.py
 
 ### Checking the stair route
 
-With Chrome and Python Playwright installed, run `python tools/test_walk.py` here to test the standalone file. The browser simulates forward steps and turns, descends to the basement, crosses the boiler room, reverses on the first upward flight, visits every indoor section, walks around the rooftop seating and returns to ground level. The test checks for blocked paths and sudden changes in height.
+With Chrome and Python Playwright installed, run `python tools/test_walk.py` here to test the standalone file. The browser simulates forward steps and turns, descends to the basement, crosses the boiler room and turbine hall, walks both ends of each west wing, reverses on the first upward flight, visits every indoor section, walks around the rooftop seating and returns to ground level. The test checks for blocked paths and sudden changes in height.
 
 ## Visual sources and credits
 

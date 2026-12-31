@@ -85,7 +85,7 @@ export function addMill(scene,block,storey=0){
  // Slabs and structure
  // The two shells meet at the edges of a continuous, open stairwell.
  function slab(m,y,h,cut){
-  const x0=-6.35,x1=6.35,z0=-14.2,z1=10.2;
+  const x0=-18.35,x1=6.35,z0=-14.2,z1=10.2;
   function part(xa,xb,za,zb){
     box(m,(xa+xb)/2,y,(za+zb)/2,xb-xa,h,zb-za);
   }
@@ -104,12 +104,25 @@ export function addMill(scene,block,storey=0){
  slab(joist,4.655,.21,true);
  box(concrete,0,4.32,-2,.46,.48,24);
  box(concrete,5.86,4.28,-2,.32,.55,24);
- box([white,old,white][storey],-6.19,2.275,-2,.38,4.55,24);
+ // The party wall has two openings, one at each end of the extended floor.
+ for(let [a,b] of [[-14,-11.02],[-7.98,5.84],[7.76,10]]){
+  box([white,old,white][storey],-6.19,2.275,(a+b)/2,.38,4.55,b-a);
+  block(-6.19,(a+b)/2,.38,b-a);
+ }
+ for(let [a,b] of [[-11.02,-7.98],[5.84,7.76]]){
+  box(joist,-6.19,3.78,(a+b)/2,.46,1.54,b-a);
+  for(let z of [a,b])box(metal,-6.19,1.54,z,.459,3.08,.095);
+  box(frame,-6.19,3.01,(a+b)/2,.48,.105,b-a);
+ }
  const [a0,b0]=[[-6,0],[-6,1.5],[-1,6]][storey];
  box(storey===2?bricks:old,(a0+b0)*.5,2.27,-2,b0-a0,4.54,.30);
  block((a0+b0)*.5,-2,b0-a0,.3);
  if(!storey){
-  decal(hare,V(-5.993,0,9.99),V(-5.993,0,-1.98),4.55);
+  for(let [a,b,base] of [[9.99,7.76,0],[5.84,-1.98,0],[7.76,5.84,3.09]]){
+   const u=z=>(9.99-z)/11.97;
+   face(hare,V(-5.993,base,a),V(-5.993,base,b),V(-5.993,4.55,b),V(-5.993,4.55,a),1,
+    [[u(a),base/4.55],[u(b),base/4.55],[u(b),1],[u(a),1]]);
+  }
   decal(hero,V(-6,0,-1.844),V(0,0,-1.844),4.17);
   block(-5.8,5,.67,1.3);
  }else{
@@ -167,8 +180,8 @@ export function addMill(scene,block,storey=0){
  // Window bays. A few surviving triangles of dusty glass remain attached to the steel.
  function windowBay(a,b,back=0){
   const sill=.84, top=3.99, w=b-a, mid=(a+b)*.5;
-  const B=(m,z,y,x,d,h,t)=>back?box(m,z,y,back===2?10+(x-6):-14-(x-6),d,h,t):box(m,x,y,z,t,h,d);
-  const pt=(z,y)=>back?V(z,y,back===2?10.13:-14.13):V(6.13,y,z);
+  const B=(m,z,y,x,d,h,t)=>back===3?box(m,-12-x,y,z,t,h,d):back?box(m,z,y,back===2?10+(x-6):-14-(x-6),d,h,t):box(m,x,y,z,t,h,d);
+  const pt=(z,y)=>back===3?V(-18.13,y,z):back?V(z,y,back===2?10.13:-14.13):V(6.13,y,z);
   B(bricks,mid,sill/2,6.15,w,sill,.32);
   B(concrete,mid,sill,6.105,w,.105,.49);
   B(concrete,mid,4.275,6.14,w,.57,.34);
@@ -249,6 +262,30 @@ export function addMill(scene,block,storey=0){
  bar(metal,V(5.73,2.98,-2.41),V(5.50,2.75,-2.53),.037);
  bar(frame,V(5.89,3.15,-3.92),V(5.62,2.99,-2.22),.04);
  }
+ // Glazing continues around the west facade. Larger piers frame the openings.
+ for(let i=0;i<5;i++){
+  const z=-14+4.8*i;
+  windowBay(z+.25,z+4.55,3);
+  box(concrete,-18.08,2.275,z,.5,4.55,.5);
+ }
+ box(concrete,-18.08,2.275,10,.5,4.55,.5);
+ for(const side of [1,2]){
+  const z=side===1?-14.15:10.15;
+  for(let x of [-17.83,-12.15,-6.57])box(concrete,x,2.275,z,.53,4.55,.43);
+  windowBay(-17.59,-12.4,side);
+  windowBay(-11.9,-6.74,side);
+ }
+ for(let z of [-12,-7,-2,3,8]){
+  box(concrete,-12.06,4.32,z,12.04,.48,.46);
+  for(let x of [-15.31,-8.88]){
+   box(storey===1?bricks:concrete,x,2.04,z,.43,4.08,.43);
+   block(x,z,.45,.45);
+   box(joist,x,.17,z,.55,.34,.55);
+   box(joist,x,3.98,z,.73,.30,.73);
+   box(joist,x,3.77,z,.57,.15,.57);
+  }
+ }
+ for(let x of [-15.31,-8.88])box(joist,x,4.305,-2,.43,.46,24);
  for(const [m,B] of batches) {
   if(!B.position.length)continue;
   let g=new T.BufferGeometry();

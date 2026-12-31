@@ -91,7 +91,7 @@ export function addYard(scene){
   s.uniforms.aging={value:aging};
   s.fragmentShader='uniform sampler2D aging;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec2 p=(vMapUv/17.-.5)*100.;
-   if(abs(p.x)<6.17&&p.y>-10.15&&p.y<14.15)discard;
+   if(abs(p.x+6.)<12.17&&p.y>-10.15&&p.y<14.15)discard;
    float fade=1.-smoothstep(34.,46.,length(p));
    float dirt=texture2D(aging,p*.068).g;
    float road=1.-smoothstep(2.97,3.18,abs(p.x-15.));
@@ -162,7 +162,7 @@ export function addYard(scene){
  facade(V(21,0,6),V(0,0,1),6,3);
  facade(V(-20,0,-24),V(1,0,0),11,3);
  facade(V(22,0,-38),V(0,0,1),5,4);
- facade(V(-23,0,25),V(0,0,-1),10,3);
+ facade(V(-34,0,25),V(0,0,-1),10,3);
  facade(V(20,0,23),V(-1,0,0),9,2);
  for(let [x,z,h] of [[29,-15,12],[31,-13.5,10],[38,-27,16],[22,18,10],[21,16,11]]){
    rod(V(x,-4,z),V(x,h,z),.79,.5,brick,14);
@@ -254,7 +254,7 @@ export function addYard(scene){
   }
  }
  for(let args of [[9.7,3.23,6.6,2.52],[9.4,-6.4,7.6,2.39,true],[10.5,-13,5.7,3.1],[19.25,-4.2,5.34,2.36],[9.1,9.1,6.65,2.11,true],[-6,-17,7,2.1],[-1.2,-18,4.96,2.8]])tree(...args);
- for(let args of [[-17,3,11,4],[-16,13,10.9,5.2],[-11,-7,9.5,5.7],[-10,16,7.3,4.35],[1.5,17,7.5,5.2],[10.7,18,11.9,5.67],[-18,-15,10,4.6],[19.3,2.2,7.5,3.4]])tree(...args,true);
+ for(let args of [[-25,3,11,4],[-23,15,10.9,5.2],[-24,-7,9.5,5.7],[-10,16,7.3,4.35],[1.5,17,7.5,5.2],[10.7,18,11.9,5.67],[-21,-18,10,4.6],[19.3,2.2,7.5,3.4]])tree(...args,true);
  // Wind-bent grasses in the broken sill
  for(let j=0;j<118;j++){
   let a=V(r(5.76,6.29),.025,rand()<.5?r(-4.4,-3.24):r(-1.1,.45));

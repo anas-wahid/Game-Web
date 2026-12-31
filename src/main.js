@@ -13,6 +13,7 @@ let obstacles,floors,cellar,head=1.53,pitchAssist=0;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(71,1,.045,110);
 const query=new URLSearchParams(location.search),testing=query.has('inspect');
 const state={x:-4.45,y:1.53,z:-6.80,yaw:-1.212,pitch:.031,roll:-.014,feet:0};
+const westZones=['B1   /   TURBINE HALL','L1   /   MESS HALL','L2   /   PRESS ROOM','L3   /   CINEMA','RF   /   WATER TOWER'];
 const areas=['Assembly','Rest area','Machine shop','Stores','Drafting room','Refuge'];
 const clamp=T.MathUtils.clamp;
 let velocity=new T.Vector2(),dx=0,dy=0,turn=0,steps=0,pace=0,t=0,auto=0;
@@ -30,7 +31,7 @@ function resize(){
 }
 function advance(x,z){
  const r=.268;
- x=clamp(x,-6+r,5.84-r);
+ x=clamp(x,-18+r,5.84-r);
  z=clamp(z,-14+r,9.7-r);
  const level=Math.round(state.feet/HEIGHT);
  for(let [a,b,w,h] of obstacles[level]){
@@ -70,7 +71,7 @@ function move(dt){
  const slope=onStairs?Math.min(1,(state.x-start)*1.6,Math.max(0,(end-state.x)*1.6)):0;
  pitchAssist=T.MathUtils.damp(pitchAssist,(climb>0?.24:.36)*climb*slope,7,dt);
  const between=Math.min(2,Math.floor(state.feet/HEIGHT));
- $('zone').textContent=onStairs&&state.feet<0?'EAST STAIR   /   B1–1':
+ $('zone').textContent=state.x< -6.19?westZones[level+1]:onStairs&&state.feet<0?'EAST STAIR   /   B1–1':
     level<0?(state.x>.6&&state.z>-7?'B1   /   BOILER ROOM':'B1   /   BASEMENT'):onStairs?'EAST STAIR   /   '+(between+1)+'–'+(between===2?'RF':between+2):level===3?'RF   /   ROOFTOP':
     'L'+(level+1)+'   /   0'+(section+1)+'  '+areas[section].toUpperCase();
  const moving=Math.hypot(state.x-beforeX,state.z-beforeZ)/Math.max(dt,.0001);

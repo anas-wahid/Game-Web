@@ -10,6 +10,7 @@ import {HEIGHT,addStairs,stairWalls} from './stairs.js';
 import {addPlant} from './plant.js';
 import {addLookout} from './lookout.js';
 import {addBasement} from './basement.js';
+import {addWest} from './west.js';
 import {addRoof} from './roof.js';
 
 export function build(scene){
@@ -22,6 +23,7 @@ export function build(scene){
   group.position.y=HEIGHT*level;
   const block=(x,z,w,d)=>obstacles[level].push([x,z,w*.5,d*.5]);
   addMill(group,block,level);
+  addWest(group,block,level);
   group.add(level===0?services:services.clone());
   if(level)block(-5.8,5,.67,1.3);
   [addShelter,addWorkshop,addLoft][level](group,block);
@@ -37,6 +39,7 @@ export function build(scene){
  stairWalls(block);
  block(.39,-8.54,.13,1.92);
  addRoof(roof,block);
+ addWest(roof,block,3);
  addPlant(roof,block);
  addLookout(roof,block);
  scene.add(roof);
@@ -50,6 +53,7 @@ export function build(scene){
  stairWalls(barrier);
  barrier(.39,-10.46,.15,1.92);
  const cellar=addBasement(below,barrier);
+ addWest(below,barrier,-1);
  scene.add(below);
  floors[-1]=below;
  return {floors,obstacles,cellar};

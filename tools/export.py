@@ -38,7 +38,7 @@ with sync_playwright() as pw:
   scene.updateMatrixWorld();
   let count=0;
   scene.traverse(o=>{
-   if(!o.isMesh||o.material.transparent)return;
+   if(!o.isMesh||o.material.transparent||o.userData.noBake||o.userData.apparition)return;
    const g=o.geometry,m=o.material,pp=g.attributes.position,ii=g.index,c=g.attributes.color,pt=new T.Vector3();
    let n=ii?ii.count:pp.count;
    let buf=new Float32Array(n*4);
