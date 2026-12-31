@@ -16,7 +16,7 @@ const state={x:-4.45,y:1.53,z:-6.80,yaw:-1.212,pitch:.031,roll:-.014,feet:0};
 const westZones=['B1   /   TURBINE HALL','L1   /   MESS HALL','L2   /   PRESS ROOM','L3   /   CINEMA','RF   /   WATER TOWER'];
 const areas=['Assembly','Rest area','Machine shop','Stores','Drafting room','Refuge'];
 const clamp=T.MathUtils.clamp;
-let velocity=new T.Vector2(),dx=0,dy=0,turn=0,steps=0,pace=0,t=0,auto=0;
+let velocity=new T.Vector2(),dx=0,dy=0,turn=0,edgeTurn=0,steps=0,pace=0,t=0,auto=0;
 let stick=new T.Vector2(),stickId=null,dragId=null,lastX,lastY;
 let runEnabled=false;
 const running=()=>runEnabled||keys.has('ShiftLeft')||keys.has('ShiftRight');
@@ -46,7 +46,7 @@ function move(dt){
  const hold=k=>+keys.has(k);
  let f=hold('KeyW')-hold('KeyS')+hold('ArrowUp')-hold('ArrowDown')-stick.y;
  let s=hold('KeyD')-hold('KeyA')+stick.x;
- const rot=hold('ArrowLeft')-hold('ArrowRight');
+ const rot=hold('ArrowLeft')-hold('ArrowRight')+edgeTurn;
  const crouch=hold('KeyC')||hold('ControlLeft');
  const jog=running()&&!crouch;
  let factor=1-Math.exp(-dt*25);
@@ -59,9 +59,14 @@ function move(dt){
  const rate=onFlight?(crouch?.53:jog?2.08:1.22):(crouch?.87:jog?4.85:2.45);
  const speed=rate/Math.max(1,Math.hypot(s,f));
  const a=state.yaw,cos=Math.cos(a),sin=Math.sin(a);
- velocity.lerp(new T.Vector2(cos*s-sin*f,-cos*f-sin*s).multiplyScalar(speed),1-Math.exp(-dt*11));
+ // Smooth acceleration in camera space so a turn redirects the current stride immediately.
+ const accel=1-Math.exp(-dt*11);
+ velocity.x+=(s*speed-velocity.x)*accel;
+ velocity.y+=(f*speed-velocity.y)*accel;
+ const stepX=(cos*velocity.x-sin*velocity.y)*dt/3;
+ const stepZ=(-cos*velocity.y-sin*velocity.x)*dt/3;
  const beforeX=state.x,beforeZ=state.z;
- for(let i=0;i<3;i++)advance(state.x+velocity.x*dt/3,state.z+velocity.y*dt/3);
+ for(let i=0;i<3;i++)advance(state.x+stepX,state.z+stepZ);
  head=T.MathUtils.damp(head,crouch?1.04:1.53,9,dt);
  state.y=state.feet+head;
  const onStairs=state.x>=start && state.z>left && state.z<right;
@@ -116,7 +121,7 @@ function frame(ms){
 }
 function controls(canvas){
  const active=v=>document.body.classList.toggle('walk',v);
- let looking=false;
+ let looking=false,mouse=null,fromButton=false;
  const run=$('run');
  function showSpeed(){
   run.setAttribute('aria-pressed',String(runEnabled));
@@ -127,37 +132,46 @@ function controls(canvas){
   runEnabled=!runEnabled;
   showSpeed();
  }
- run.onclick=()=>{
+ run.onclick=e=>{
   toggleRun();
-  canvas.focus({preventScroll:true});
+  if(!touch)engage(e);
  };
- function release(){
-  looking=false;
-  dx=dy=turn=0;
-  keys.clear();velocity.set(0,0);
+ function release(stop=true){
+  looking=false;mouse=null;fromButton=false;
+  dx=dy=turn=edgeTurn=0;
+  if(stop){keys.clear();velocity.set(0,0);}
   active(false);showSpeed();
-  if(document.pointerLockElement===canvas)document.exitPointerLock();
  }
- function engage(){
+ function engage(e){
   listen();
   active(true);canvas.focus({preventScroll:true});
   if(touch)return;
   looking=true;
-  // Embedded browsers may deny pointer lock. Keep click-to-look working there.
-  try{canvas.requestPointerLock?.()?.catch(()=>{});}catch{}
+  fromButton=e.currentTarget!==canvas;
+  mouse=e;
+  edgeTurn=0;
  }
  if(touch)$('hintText').textContent='Drag to look around';
  $('hint').onclick=engage;
- canvas.addEventListener('click',()=>looking?release():engage());
- document.addEventListener('pointerlockchange',()=>{
-  if(document.pointerLockElement===canvas){
-   if(!looking)document.exitPointerLock();
-  }else if(looking)release();
- });
- document.addEventListener('mousemove',e=>{
-  if(!looking||e.target!==canvas)return;
-  const sensitivity=document.pointerLockElement===canvas ? .00215 : .004;
-  dx+=e.movementX*sensitivity;dy+=e.movementY*sensitivity;
+ canvas.addEventListener('click',e=>looking?release(false):engage(e));
+ canvas.addEventListener('mouseleave',()=>{mouse=null;edgeTurn=0;});
+ canvas.addEventListener('mousemove',e=>{
+  if(!looking)return;
+  let prev=mouse;
+  mouse=e;
+  const x=e.clientX/innerWidth,y=e.clientY/innerHeight;
+  // Ignore the upward trip back from a button, but steer on sideways motion immediately.
+  if(fromButton){
+   if(y<=.53)prev={clientX:innerWidth/2,clientY:innerHeight/2};
+   else if(prev && prev.clientY-e.clientY>Math.abs(prev.clientX-e.clientX)*.35 && x>.045 && x<.955)return;
+   fromButton=false;
+  }
+  if(prev){
+   dx+=(e.clientX-prev.clientX)*3.6/innerWidth;
+   dy+=(e.clientY-prev.clientY)*2.1/innerHeight;
+  }
+  // The real pointer stays free. Keep turning at the sides for a full 360° view.
+  edgeTurn=clamp((.045-x)/.035,0,1)-clamp((x-.955)/.035,0,1);
  });
  canvas.addEventListener('pointerdown',e=>{
   if(!touch)return;
@@ -168,7 +182,6 @@ function controls(canvas){
   else {dragId=e.pointerId;lastX=e.clientX;lastY=e.clientY;}
  });
  canvas.addEventListener('pointermove',e=>{
-  if(document.pointerLockElement)return;
   if(e.pointerId===stickId){
    const rect=$('touch').getBoundingClientRect();
    stick.set(e.clientX-rect.x-52,e.clientY-rect.y-52).divideScalar(38).clampLength(0,1);

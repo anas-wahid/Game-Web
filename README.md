@@ -10,17 +10,18 @@ Download **[Mill 04.html](Mill%2004.html)** and open the saved file in Chrome or
 
 | Input | Action |
 | --- | --- |
-| Click the scene once, then move the mouse | Look around without holding the button |
-| W A S D | Walk and strafe |
+| Click the scene once, then move the mouse | Look around with a visible cursor. Move to either side edge to keep turning |
+| W A S D | Hold W to follow the camera, A or D to strafe, and S to back up |
 | Arrow keys | Walk forward or back and turn |
-| Run button or R | Toggle running on floors and stairs |
+| Run button or R | Toggle running on floors and stairs. Clicking Run also activates mouse steering |
 | Hold Shift | Run temporarily while walking |
 | Hold C | Crouch |
 | L | Switch the basement flashlight on or off |
 | H | Hide or show the camera graphics |
 | M | Mute or restore sound |
 | F | Toggle fullscreen |
-| Esc or click the scene again | Stop looking around and release the pointer |
+| Click the scene again | Pause mouse steering while retaining keyboard movement |
+| Esc | Stop moving and pause mouse steering |
 
 On a touchscreen, move with the lower-left control and drag elsewhere to look around. Audio starts on interaction.
 
@@ -94,7 +95,7 @@ python tools/bake.py
 
 ### Checking the stair route
 
-With Chrome and Python Playwright installed, run `python tools/test_walk.py` here to test the standalone file. The browser simulates forward steps and turns, descends to the basement, crosses the boiler room and turbine hall, walks both ends of each west wing, reverses on the first upward flight, visits every indoor section, walks around the rooftop seating and returns to ground level. The test checks for blocked paths and sudden changes in height.
+With Chrome and Python Playwright installed, run `python tools/test_walk.py` here to test the standalone file. The browser checks mouse steering during a run, then follows the same route at walking and running speeds. It descends to the basement, crosses the boiler room and turbine hall, visits both ends of each west wing, reverses on the first upward flight, visits every indoor section, circles the rooftop seating and returns to ground level. The test checks for blocked paths and sudden changes in height.
 
 ## Visual sources and credits
 
